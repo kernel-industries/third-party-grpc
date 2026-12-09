@@ -47,7 +47,8 @@ foreach(LIB_FILE IN LISTS ALL_LIBS)
     if(LIB_NAME MATCHES "${PRUNE_LIB_REGEX}")
         continue()
     endif()
-    file(COPY "${LIB_FILE}" DESTINATION "${SDK_STAGE}/lib/${PLATFORM_NAME}")
+    file(REAL_PATH "${LIB_FILE}" REAL_LIB_FILE)
+    file(COPY_FILE "${REAL_LIB_FILE}" "${SDK_STAGE}/lib/${PLATFORM_NAME}/${LIB_NAME}")
     math(EXPR KEPT_LIB_COUNT "${KEPT_LIB_COUNT} + 1")
 endforeach()
 
@@ -67,7 +68,18 @@ foreach(TOOL_NAME IN ITEMS protoc grpc_cpp_plugin)
     if(NOT EXISTS "${TOOL_PATH}")
         message(FATAL_ERROR "Expected tool binary not found: ${TOOL_PATH}")
     endif()
-    file(COPY "${TOOL_PATH}" DESTINATION "${TOOLS_STAGE}/bin")
+    # Resolve versioned symlinks (e.g. protoc -> protoc-26.1.0 on Unix) so the packaged binary is self-contained.
+    file(REAL_PATH "${TOOL_PATH}" REAL_TOOL_PATH)
+    set(DEST_TOOL "${TOOLS_STAGE}/bin/${TOOL_NAME}${EXE_SUFFIX}")
+    file(COPY_FILE "${REAL_TOOL_PATH}" "${DEST_TOOL}")
+    if(NOT PLATFORM_NAME STREQUAL "Win64")
+        file(CHMOD "${DEST_TOOL}"
+            PERMISSIONS
+                OWNER_READ OWNER_WRITE OWNER_EXECUTE
+                GROUP_READ GROUP_EXECUTE
+                WORLD_READ WORLD_EXECUTE
+        )
+    endif()
 endforeach()
 
 file(GLOB WKT_PROTOS "${GRPC_INSTALL_PREFIX}/include/google/protobuf/*.proto")

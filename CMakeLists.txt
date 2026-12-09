@@ -84,13 +84,21 @@ else()
     endif()
     set(RESOLVED_ZLIB_INCLUDE_DIR "${DEPS_PREFIX}/include")
 
+    set(ZLIB_CMAKE_ARGS
+        ${COMMON_CMAKE_ARGS}
+        "-DCMAKE_INSTALL_PREFIX=${DEPS_PREFIX}"
+    )
+    if(APPLE)
+        # zlib 1.2.12 redefines fdopen under TARGET_OS_MAC (Xcode 16+ SDK) unless fdopen is already defined.
+        string(STRIP "${CMAKE_C_FLAGS} -Dfdopen=fdopen" ZLIB_C_FLAGS)
+        list(APPEND ZLIB_CMAKE_ARGS "-DCMAKE_C_FLAGS=${ZLIB_C_FLAGS}")
+    endif()
+
     ExternalProject_Add(zlib
         URL "${ZLIB_URL}"
         URL_HASH "SHA256=${ZLIB_SHA256}"
         PREFIX "${CMAKE_BINARY_DIR}/ext/zlib"
-        CMAKE_ARGS
-            ${COMMON_CMAKE_ARGS}
-            "-DCMAKE_INSTALL_PREFIX=${DEPS_PREFIX}"
+        CMAKE_ARGS ${ZLIB_CMAKE_ARGS}
         BUILD_BYPRODUCTS "${RESOLVED_ZLIB_LIBRARY}"
     )
     list(APPEND GRPC_DEPENDS zlib)
