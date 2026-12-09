@@ -1,0 +1,85 @@
+name: Build and Release gRPC for Unreal Engine
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.preset }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: win64
+            os: windows-2022
+          - preset: linux
+            os: ubuntu-24.04
+          - preset: mac
+            os: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup MSVC (Win64)
+        if: matrix.preset == 'win64'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Install Clang 15 and libc++ (Linux)
+        if: matrix.preset == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build clang-15 libc++-15-dev libc++abi-15-dev
+
+      - name: Install Ninja (macOS)
+        if: matrix.preset == 'mac'
+        run: brew install ninja
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+
+      - name: Build, Package, and Verify
+        run: cmake --build --preset ${{ matrix.preset }} --target verify-package
+
+      - name: Upload Packaged Archives
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.preset }}
+          path: build/${{ matrix.preset }}/dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download All Archives
+        uses: actions/download-artifact@v8
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt
+
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes
