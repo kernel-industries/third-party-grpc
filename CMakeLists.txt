@@ -178,7 +178,7 @@ else()
             "${CMAKE_COMMAND}"
             "-DSOURCE_DIR=<SOURCE_DIR>"
             "-DEXPECTED_COMMIT=${GRPC_GIT_COMMIT}"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/verify_git_commit.cmake"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_grpc.cmake"
     )
 endif()
 
