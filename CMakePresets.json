@@ -18,7 +18,10 @@
       },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreadedDLL"
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreadedDLL",
+        "CMAKE_JOB_POOLS": "compile=2;link=1",
+        "CMAKE_JOB_POOL_COMPILE": "compile",
+        "CMAKE_JOB_POOL_LINK": "link"
       }
     },
     {
@@ -60,7 +63,8 @@
   "buildPresets": [
     {
       "name": "win64",
-      "configurePreset": "win64"
+      "configurePreset": "win64",
+      "jobs": 2
     },
     {
       "name": "linux",
