@@ -82,6 +82,7 @@ elseif(PLATFORM_NAME STREQUAL "Mac")
         "${OPENSSL_SSL_LIBRARY}"
         "${OPENSSL_CRYPTO_LIBRARY}"
         "${ZLIB_LIBRARY}"
+        resolv
         "-framework CoreFoundation"
         "-framework Security"
     )
