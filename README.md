@@ -6,14 +6,14 @@ Prebuilt static **gRPC 1.65.5** runtime SDK and code-generation tools targeting 
 
 Each tagged release publishes two archives per platform plus `SHA256SUMS.txt`:
 
-- **`grpc-1.65.5-ue5.2.1-<win64|linux|mac>.{zip,tar.gz}`** — Pruned static runtime SDK (`include/` + `lib/<Win64|Linux|Mac>/`) built against UE 5.2.1's OpenSSL `1.1.1n` and zlib `1.2.12` ABIs. Extract directly into your UE `ThirdParty/Grpc/1.65.5/` module directory; multiple platforms merge cleanly.
+- **`grpc-1.65.5-ue5.2.1-<win64|linux|mac>.{zip,tar.gz}`** — Pruned static runtime SDK (`include/` + `lib/<Win64|Linux|Mac>/`) built against UE 5.2.1's OpenSSL `1.1.1n`, zlib `1.2.12`, and RE2 `2022-06-01` ABIs (omitting OpenSSL, zlib, and RE2 headers/libs so UE's bundled modules are linked). Extract directly into your UE `ThirdParty/Grpc/1.65.5/` module directory; multiple platforms merge cleanly.
 - **`grpc-1.65.5-tools-<win64|linux|mac>.{zip,tar.gz}`** — Lightweight codegen toolchain (`bin/protoc`, `bin/grpc_cpp_plugin`, and `include/google/protobuf/*.proto`).
 
 ## ABI Matrix
 
 | Platform | Compiler / Stdlib | CRT / Linkage | OpenSSL | zlib |
 | --- | --- | --- | --- | --- |
-| `Win64` | MSVC 2022 (`x64`), C++17 | `/MD` (`MultiThreadedDLL`), static libs | `1.1.1n` | `1.2.12` |
+| `Win64` | MSVC 2022 `14.41` (`x64`), C++17 | `/MD` (`MultiThreadedDLL`), static libs | `1.1.1n` | `1.2.12` |
 | `Linux` | `clang-15` + `libc++` (`-stdlib=libc++`), C++17 | `-fPIC`, static libs | `1.1.1n` | `1.2.12` |
 | `Mac` | Apple Clang (`arm64`, macOS `11.0+`), C++17 | `-fPIC`, static libs | `1.1.1n` | `1.2.12` |
 

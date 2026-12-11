@@ -58,6 +58,7 @@ if(PLATFORM_NAME STREQUAL "Win64")
         "${OPENSSL_SSL_LIBRARY}"
         "${OPENSSL_CRYPTO_LIBRARY}"
         "${ZLIB_LIBRARY}"
+        "${RE2_LIBRARY}"
         ws2_32
         iphlpapi
         crypt32
@@ -68,6 +69,7 @@ elseif(PLATFORM_NAME STREQUAL "Linux")
     target_link_libraries(grpc_smoke PRIVATE
         -Wl,--start-group
         ${GRPC_LIBS}
+        "${RE2_LIBRARY}"
         -Wl,--end-group
         "${OPENSSL_SSL_LIBRARY}"
         "${OPENSSL_CRYPTO_LIBRARY}"
@@ -82,6 +84,7 @@ elseif(PLATFORM_NAME STREQUAL "Mac")
         "${OPENSSL_SSL_LIBRARY}"
         "${OPENSSL_CRYPTO_LIBRARY}"
         "${ZLIB_LIBRARY}"
+        "${RE2_LIBRARY}"
         resolv
         "-framework CoreFoundation"
         "-framework Security"

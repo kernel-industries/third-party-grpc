@@ -246,6 +246,8 @@ ExternalProject_Add(grpc
         "-DOPENSSL_INCLUDE_DIR=${RESOLVED_OPENSSL_INCLUDE_DIR}"
         "-DOPENSSL_SSL_LIBRARY=${RESOLVED_OPENSSL_SSL_LIBRARY}"
         "-DOPENSSL_CRYPTO_LIBRARY=${RESOLVED_OPENSSL_CRYPTO_LIBRARY}"
+        "-DSSL_EAY_RELEASE=${RESOLVED_OPENSSL_SSL_LIBRARY}"
+        "-DLIB_EAY_RELEASE=${RESOLVED_OPENSSL_CRYPTO_LIBRARY}"
         "-DZLIB_INCLUDE_DIR=${RESOLVED_ZLIB_INCLUDE_DIR}"
         "-DZLIB_LIBRARY=${RESOLVED_ZLIB_LIBRARY}"
 )
@@ -272,6 +274,12 @@ add_custom_target(package ALL
 # ---------------------------------------------------------------------------
 # 5. Post-packaging end-to-end smoke test
 # ---------------------------------------------------------------------------
+if(WIN32)
+    set(RESOLVED_RE2_LIBRARY "${GRPC_INSTALL_PREFIX}/lib/re2.lib")
+else()
+    set(RESOLVED_RE2_LIBRARY "${GRPC_INSTALL_PREFIX}/lib/libre2.a")
+endif()
+
 add_custom_target(verify-package
     DEPENDS package
     COMMAND "${CMAKE_COMMAND}"
@@ -291,6 +299,7 @@ add_custom_target(verify-package
         "-DOPENSSL_CRYPTO_LIBRARY=${RESOLVED_OPENSSL_CRYPTO_LIBRARY}"
         "-DZLIB_INCLUDE_DIR=${RESOLVED_ZLIB_INCLUDE_DIR}"
         "-DZLIB_LIBRARY=${RESOLVED_ZLIB_LIBRARY}"
+        "-DRE2_LIBRARY=${RESOLVED_RE2_LIBRARY}"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/verify.cmake"
     COMMENT "Verifying packaged gRPC ${GRPC_VERSION} SDK and Tools via smoke test"
 )

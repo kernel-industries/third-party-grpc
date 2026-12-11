@@ -30,11 +30,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Ensure MSVC 14.41 toolset (Win64)
+        if: matrix.preset == 'win64'
+        shell: pwsh
+        run: |
+          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          if (-not (Get-ChildItem "$vsPath\VC\Tools\MSVC" -Filter "14.41.*" -ErrorAction SilentlyContinue)) {
+            $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
+            $p = Start-Process -FilePath $installer -ArgumentList "modify --installPath `"$vsPath`" --add Microsoft.VisualStudio.Component.VC.14.41.17.11.x86.x64 --quiet --norestart --nocache" -Wait -PassThru
+            if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) { exit $p.ExitCode }
+          }
+          Get-ChildItem "$vsPath\VC\Tools\MSVC" -Filter "14.41.*" | Select-Object -ExpandProperty Name
+
       - name: Setup MSVC (Win64)
         if: matrix.preset == 'win64'
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+          toolset: "14.41"
 
       - name: Install Clang 15 and libc++ (Linux)
         if: matrix.preset == 'linux'

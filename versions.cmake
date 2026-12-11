@@ -27,6 +27,7 @@ set(GRPC_PRUNE_LIB_STEMS
     "grpc_unsecure"
     "protobuf-lite"
     "protoc"
+    "re2"
 )
 
 # Header paths omitted from the Unreal runtime SDK (compiler internals and UE-provided deps).
@@ -35,6 +36,7 @@ set(GRPC_PRUNE_INCLUDE_PATHS
     "upb"
     "upb_generator"
     "openssl"
+    "re2"
     "zconf.h"
     "zlib.h"
 )
